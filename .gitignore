@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Data
+data/stock_alerts.db
+data/*.db
+data/*.index
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+htmlcov/
+.coverage
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Models (downloaded at runtime)
+models/cache/
+*.bin
+*.safetensors
+*.gguf
+
+# Secrets
+.env
+.env.*

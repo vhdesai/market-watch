@@ -1,0 +1,41 @@
+Structure
+
+Plain text
+stock-alerts/
+├── agents/          # ReAct agents: orchestrator, research, analysis, risk (execution = retired stub)
+├── services/        # Deterministic control plane: candidate, policy, alert_store, review, notification
+├── review/          # Human review CLI (cli.py) — only writer of human review states
+├── tools/           # Read-only tool functions (market data, technicals, sentiment) + registry
+├── memory/          # Episodic (SQLite) + Working (KV) + Semantic (FAISS, not wired into default pipeline)
+├── models/          # MLX LLM wrapper + embedding model
+├── tests/           # 69 automated tests (MockLLM-based; no models required)
+├── scripts/         # run_tests.sh, download_models.sh, memory_monitor.py
+├── config.yaml      # Watchlist, model config, decision/risk/policy rules, market hours, runtime cap
+├── main.py          # Entry point
+└── requirements.txt # All dependencies
+
+Tests
+
+69 automated tests using a MockLLM framework, covering agents, tools, memory,
+control-plane services, integration, and the full alert lifecycle (e2e).
+Pytest markers (unit/integration/e2e) exist but are applied to a subset;
+the default run executes the full suite.
+
+Memory
+
+Actual runtime footprint is ~5-6 GB (Phi-3.5-mini + FinBERT + Python), far under the
+50 GB cap enforced at startup via runtime.mlx_memory_budget_gb. Llama-3.1-8B and the
+semantic-memory embeddings are optional and not loaded by the default pipeline.
+
+On your Mac Studio:
+Bash
+cd stock-alerts
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+chmod +x scripts/*.sh
+./scripts/run_tests.sh                       # Verify all 69 tests pass
+./scripts/download_models.sh                 # Download MLX models (~2.8GB; DOWNLOAD_LLAMA=1 for +4.7GB)
+python main.py                               # Run the system (alerts-only, human-reviewed)
+
+# Record a human review decision on a delivered (pending_review) alert:
+python -m review.cli <alert_id> approved --reviewer you --note "worth watching"

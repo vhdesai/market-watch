@@ -1,0 +1,93 @@
+watchlist:
+  - symbol: AAPL
+    name: Apple
+    sector: tech
+  - symbol: NVDA
+    name: NVIDIA
+    sector: tech
+  - symbol: TSLA
+    name: Tesla
+    sector: auto
+  - symbol: MSFT
+    name: Microsoft
+    sector: tech
+  - symbol: AMZN
+    name: Amazon
+    sector: tech
+
+models:
+  orchestrator:
+    name: "mlx-community/Phi-3.5-mini-instruct-4bit"
+    max_tokens: 512
+    temperature: 0.1
+  reasoning:
+    name: "mlx-community/Meta-Llama-3.1-8B-Instruct-4bit"
+    max_tokens: 1024
+    temperature: 0.2
+  sentiment:
+    name: "ProsusAI/finbert"
+    device: "mps"
+  embeddings:
+    name: "BAAI/bge-small-en-v1.5"
+
+agent:
+  max_iterations: 10
+  reflection_enabled: false
+  adaptation_enabled: false
+  planning_horizon_days: 5
+
+data:
+  poll_interval_seconds: 60
+  history_days: 90
+  news_lookback_hours: 24
+  cache_ttl_seconds: 300
+
+decision:
+  initial_weights:
+    technical: 0.40
+    sentiment: 0.30
+    momentum: 0.20
+    memory: 0.10
+  thresholds:
+    buy_score: 0.65
+    sell_score: -0.65
+    confidence_min: 0.55
+
+risk:
+  max_position_pct: 0.05
+  max_portfolio_risk: 0.20
+  cooldown_minutes: 30
+  max_daily_alerts: 10
+  max_drawdown_pct: 0.10
+  volatility_multiplier: 1.5
+
+policy:
+  version: "v1"
+  min_data_quality: 0.55
+  max_evidence_age_seconds: 300
+  block_material_events: false
+  block_high_volatility: false
+
+alerts:
+  macos_notifications: true
+  telegram:
+    enabled: false
+    bot_token: ""
+    chat_id: ""
+
+market_hours:
+  timezone: "US/Eastern"
+  open: "09:30"
+  close: "16:00"
+  active_only: true
+
+memory:
+  db_path: "data/stock_alerts.db"
+  max_episodic_records: 10000
+  similarity_threshold: 0.75
+
+runtime:
+  # Hard cap on MLX Metal (unified) memory. The 96GB Mac Studio has plenty of
+  # headroom; this keeps the whole system well under the 50GB target.
+  # Actual runtime footprint is ~5-6GB (Phi-3.5-mini + FinBERT + Python).
+  mlx_memory_budget_gb: 50
